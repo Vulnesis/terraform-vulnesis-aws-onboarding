@@ -1,5 +1,5 @@
 # Copied from Vulnesis/vdb-site api/internal/handler/assets/aws-bootstrap.yaml
-# at 5e1379d by scripts/sync-template.sh. Do not edit here: change it there and re-sync,
+# at 3ad8cef by scripts/sync-template.sh. Do not edit here: change it there and re-sync,
 # so this module and the console deploy the same stack.
 AWSTemplateFormatVersion: '2010-09-09'
 
@@ -94,6 +94,20 @@ Resources:
             Condition:
               StringEquals:
                 aws:SourceArn: !Sub 'arn:${AWS::Partition}:cloudtrail:${AWS::Region}:${AWS::AccountId}:trail/vulnetix-management-events'
+
+          # Refuse any request to the bucket or its objects that is not made
+          # over TLS. CloudTrail and the Vulnesis role always use HTTPS, so
+          # this only stops plaintext access.
+          - Sid: DenyInsecureTransport
+            Effect: Deny
+            Principal: '*'
+            Action: 's3:*'
+            Resource:
+              - !GetAtt LogBucket.Arn
+              - !Sub '${LogBucket.Arn}/*'
+            Condition:
+              Bool:
+                aws:SecureTransport: 'false'
 
   # The role Vulnesis assumes for everything after this stack: deploying the
   # pipeline stack, uploading the probe bundle, and verifying log access.
