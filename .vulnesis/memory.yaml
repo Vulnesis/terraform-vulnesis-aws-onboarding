@@ -1,0 +1,126 @@
+version: "1"
+suppressions:
+    - uuid: 4268aace-9052-4c2e-ba8a-8d99008d8153
+      rule_id: LICENSE:copyleft-in-production:github-actions:vulnesis/cli/tea-release@v0.2.5
+      category: license
+      type: risk_accepted
+      reason: Vulnesis/cli is our own AGPL CLI, run as a CI action against this repo; it is not linked into or distributed with the module
+      created_at: 1797130471
+      is_active: true
+      origin: cli
+    - uuid: 9e48daed-f416-4707-aaed-784eae284f2a
+      rule_id: LICENSE:copyleft-in-production:github-actions:vulnesis/cli/gha-upload@v0.2.5
+      category: license
+      type: risk_accepted
+      reason: Vulnesis/cli is our own AGPL CLI, run as a CI action against this repo; it is not linked into or distributed with the module
+      created_at: 1797130471
+      is_active: true
+      origin: cli
+    - uuid: 5bf7c78a-18f3-4c57-aad2-c7a5d3fd2839
+      rule_id: LICENSE:copyleft-in-production:github-actions:vulnesis/cli/scan@v0.2.5
+      category: license
+      type: risk_accepted
+      reason: Vulnesis/cli is our own AGPL CLI, run as a CI action against this repo; it is not linked into or distributed with the module
+      created_at: 1797130472
+      is_active: true
+      origin: cli
+    - uuid: 1e6345ba-410d-4fc8-8830-4a6f15279901
+      rule_id: LICENSE:copyleft-in-production:github-actions:vulnesis/cli/analyze@v0.2.5
+      category: license
+      type: risk_accepted
+      reason: Vulnesis/cli is our own AGPL CLI, run as a CI action against this repo; it is not linked into or distributed with the module
+      created_at: 1797130472
+      is_active: true
+      origin: cli
+    - uuid: 91555b85-ac0c-48ff-8785-afbc1c5039ae
+      rule_id: LICENSE:copyleft-in-production:github-actions:vulnesis/cli/aibom@v0.2.5
+      category: license
+      type: risk_accepted
+      reason: Vulnesis/cli is our own AGPL CLI, run as a CI action against this repo; it is not linked into or distributed with the module
+      created_at: 1797130472
+      is_active: true
+      origin: cli
+    - uuid: 904fb863-9386-466c-b9d1-70fca40dd45a
+      rule_id: LICENSE:copyleft-in-production:github-actions:vulnesis/cli/cbom@v0.2.5
+      category: license
+      type: risk_accepted
+      reason: Vulnesis/cli is our own AGPL CLI, run as a CI action against this repo; it is not linked into or distributed with the module
+      created_at: 1797130472
+      is_active: true
+      origin: cli
+    - uuid: 3191f5af-2bd4-4d69-918a-372d598162a5
+      rule_id: LICENSE:copyleft-in-production:github-actions:vulnesis/cli/license@v0.2.5
+      category: license
+      type: risk_accepted
+      reason: Vulnesis/cli is our own AGPL CLI, run as a CI action against this repo; it is not linked into or distributed with the module
+      created_at: 1797130472
+      is_active: true
+      origin: cli
+    - uuid: f649041b-f5cc-4f53-9ec8-85e241d59f77
+      rule_id: LICENSE:copyleft-in-production:github-actions:vulnesis/cli/iac@v0.2.5
+      category: license
+      type: risk_accepted
+      reason: Vulnesis/cli is our own AGPL CLI, run as a CI action against this repo; it is not linked into or distributed with the module
+      created_at: 1797130473
+      is_active: true
+      origin: cli
+    - uuid: 449622f4-deed-49c0-84e3-0006295c0b27
+      rule_id: LICENSE:copyleft-in-production:github-actions:vulnesis/cli/sast@v0.2.5
+      category: license
+      type: risk_accepted
+      reason: Vulnesis/cli is our own AGPL CLI, run as a CI action against this repo; it is not linked into or distributed with the module
+      created_at: 1797130473
+      is_active: true
+      origin: cli
+    - uuid: a9b22d60-3a69-4f5b-9037-452db8e5b550
+      rule_id: LICENSE:copyleft-in-production:github-actions:vulnesis/cli/secrets@v0.2.5
+      category: license
+      type: risk_accepted
+      reason: Vulnesis/cli is our own AGPL CLI, run as a CI action against this repo; it is not linked into or distributed with the module
+      created_at: 1797130473
+      is_active: true
+      origin: cli
+    - uuid: ba459cf2-e9bf-4f04-a23d-9c1745078343
+      rule_id: LICENSE:unknown-license:terraform:vulnesis/aws-onboarding/vulnetix@
+      category: license
+      type: false_positive
+      reason: 'Not a dependency: the registry address of this module itself (Apache-2.0, see LICENSE), read from a comment in the examples'
+      created_at: 1797130648
+      is_active: true
+      origin: cli
+    - uuid: 4ee0a61c-1d30-4b31-946d-3be9deeb923e
+      rule_id: SCALR-PLACE-0001
+      category: iac
+      type: false_positive
+      reason: Region in a usage example; the rule's allow-list (us-east-1, us-east-2) is a sample governance policy (fork and tailor the allow-list); in a published module this is the caller's choice
+      file_path: examples/complete/main.tf
+      created_at: 1797130649
+      is_active: true
+      origin: cli
+    - uuid: 9660ee48-cec3-4a97-a76f-7a843429bab3
+      rule_id: SCALR-AWS-0001
+      category: iac
+      type: false_positive
+      reason: aws_cloudformation_stack is the module's purpose (it deploys the console's bootstrap stack); the rule's resource allow-list is a sample governance policy (fork and tailor the allow-list); in a published module this is the caller's choice
+      file_path: main.tf
+      created_at: 1797130654
+      is_active: true
+      origin: cli
+    - uuid: a1e92e54-0bca-46a0-976f-812967bdf5b3
+      rule_id: CDS-AWS-TF-TAG-001
+      category: iac
+      type: false_positive
+      reason: Example tags passed to the module; CostCentre/Terraform keys are one organisation's tagging policy, and the module already adds ManagedBy = terraform
+      file_path: examples/complete/main.tf
+      created_at: 1797130671
+      is_active: true
+      origin: cli
+    - uuid: 24c7c4b4-3661-48e3-a4e9-eb24441ea7b8
+      rule_id: LICENSE:unknown-license:terraform:../..@
+      category: license
+      type: false_positive
+      reason: 'Not a dependency: source = "../.." in examples/ is this module itself (Apache-2.0, see LICENSE)'
+      repository_full_name: Vulnesis/terraform-vulnesis-aws-onboarding
+      created_at: 1797130707
+      is_active: true
+      origin: cli
