@@ -1,5 +1,5 @@
 # Copied from Vulnesis/vdb-site api/internal/handler/assets/aws-bootstrap.yaml
-# at 3ad8cef by scripts/sync-template.sh. Do not edit here: change it there and re-sync,
+# at LOCAL-PENDING by scripts/sync-template.sh. Do not edit here: change it there and re-sync,
 # so this module and the console deploy the same stack.
 AWSTemplateFormatVersion: '2010-09-09'
 
@@ -13,35 +13,17 @@ Parameters:
   ExternalId:
     Type: String
     Description: >-
-      The Vulnesis organisation uuid. Required in sts:ExternalId on every
-      assume, so a third party who learns the role ARN still cannot use it.
+      The Vulnesis organisation uuid. The role accepts only an sts.vulnes.is
+      token whose subject is this value, so a third party who learns the role
+      ARN still cannot use it.
     AllowedPattern: '^[A-Za-z0-9-]{8,64}$'
-
-  VulnetixAccountId:
-    Type: String
-    Default: '061882422009'
-    Description: The AWS account whose Vulnesis service assumes the role below.
-    AllowedPattern: '^[0-9]{12}$'
-
-  TrustMode:
-    Type: String
-    Default: account
-    AllowedValues: [account, oidc]
-    Description: >-
-      account: the role trusts the AWS account VulnetixAccountId, with the
-      external id. oidc: the role trusts the sts.vulnes.is OIDC issuer, with the
-      token's sub equal to ExternalId, for a service that has no AWS account to
-      assume the role from.
-
-Conditions:
-  TrustOidc: !Equals [!Ref TrustMode, oidc]
 
 Resources:
   # The issuer whose short-lived tokens Vulnesis presents to STS
-  # AssumeRoleWithWebIdentity (TrustMode oidc only).
+  # AssumeRoleWithWebIdentity. Vulnesis has no AWS account of its own, so the
+  # role below trusts this issuer, not an account.
   VulnesisOidcProvider:
     Type: AWS::IAM::OIDCProvider
-    Condition: TrustOidc
     Properties:
       Url: https://sts.vulnes.is
       ClientIdList: [sts.amazonaws.com]
@@ -51,7 +33,7 @@ Resources:
   LogBucket:
     Type: AWS::S3::Bucket
     Properties:
-      BucketName: !Sub 'vulnetix-cloudtrail-${AWS::AccountId}'
+      BucketName: !Sub 'vulnesis-cloudtrail-${AWS::AccountId}'
       PublicAccessBlockConfiguration:
         BlockPublicAcls: true
         BlockPublicPolicy: true
@@ -83,7 +65,7 @@ Resources:
             Resource: !GetAtt LogBucket.Arn
             Condition:
               StringEquals:
-                aws:SourceArn: !Sub 'arn:${AWS::Partition}:cloudtrail:${AWS::Region}:${AWS::AccountId}:trail/vulnetix-management-events'
+                aws:SourceArn: !Sub 'arn:${AWS::Partition}:cloudtrail:${AWS::Region}:${AWS::AccountId}:trail/vulnesis-management-events'
 
           - Sid: AWSCloudTrailWrite
             Effect: Allow
@@ -93,7 +75,7 @@ Resources:
             Resource: !Sub '${LogBucket.Arn}/AWSLogs/${AWS::AccountId}/*'
             Condition:
               StringEquals:
-                aws:SourceArn: !Sub 'arn:${AWS::Partition}:cloudtrail:${AWS::Region}:${AWS::AccountId}:trail/vulnetix-management-events'
+                aws:SourceArn: !Sub 'arn:${AWS::Partition}:cloudtrail:${AWS::Region}:${AWS::AccountId}:trail/vulnesis-management-events'
 
           # Refuse any request to the bucket or its objects that is not made
           # over TLS. CloudTrail and the Vulnesis role always use HTTPS, so
@@ -119,31 +101,22 @@ Resources:
   AuditorRole:
     Type: AWS::IAM::Role
     Properties:
-      RoleName: VulnetixSecurityAuditor
+      RoleName: VulnesisSecurityAuditor
       Description: Lets Vulnesis deploy and read its security logging pipeline in this account.
       MaxSessionDuration: 43200
       AssumeRolePolicyDocument:
         Version: '2012-10-17'
         Statement:
-          - !If
-            - TrustOidc
-            - Effect: Allow
-              Principal:
-                Federated: !Ref VulnesisOidcProvider
-              Action: sts:AssumeRoleWithWebIdentity
-              Condition:
-                StringEquals:
-                  'sts.vulnes.is:aud': sts.amazonaws.com
-                  'sts.vulnes.is:sub': !Ref ExternalId
-            - Effect: Allow
-              Principal:
-                AWS: !Sub 'arn:${AWS::Partition}:iam::${VulnetixAccountId}:root'
-              Action: sts:AssumeRole
-              Condition:
-                StringEquals:
-                  sts:ExternalId: !Ref ExternalId
+          - Effect: Allow
+            Principal:
+              Federated: !Ref VulnesisOidcProvider
+            Action: sts:AssumeRoleWithWebIdentity
+            Condition:
+              StringEquals:
+                'sts.vulnes.is:aud': sts.amazonaws.com
+                'sts.vulnes.is:sub': !Ref ExternalId
       Policies:
-        - PolicyName: VulnetixSecurityAuditPolicy
+        - PolicyName: VulnesisSecurityAuditPolicy
           PolicyDocument:
             Version: '2012-10-17'
             Statement:
@@ -169,8 +142,8 @@ Resources:
                   - cloudformation:DescribeStackDriftDetectionStatus
                   - cloudformation:DescribeStackResourceDrifts
                 Resource:
-                  - !Sub 'arn:${AWS::Partition}:cloudformation:*:${AWS::AccountId}:stack/vulnetix-security-bootstrap/*'
-                  - !Sub 'arn:${AWS::Partition}:cloudformation:*:${AWS::AccountId}:stack/vulnetix-security-pipeline/*'
+                  - !Sub 'arn:${AWS::Partition}:cloudformation:*:${AWS::AccountId}:stack/vulnesis-security-bootstrap/*'
+                  - !Sub 'arn:${AWS::Partition}:cloudformation:*:${AWS::AccountId}:stack/vulnesis-security-pipeline/*'
 
               - Sid: CloudFormationValidate
                 Effect: Allow
@@ -228,8 +201,8 @@ Resources:
                   - s3:DeleteObject
                   - s3:DeleteObjectVersion
                 Resource:
-                  - !Sub 'arn:${AWS::Partition}:s3:::vulnetix-cloudtrail-${AWS::AccountId}'
-                  - !Sub 'arn:${AWS::Partition}:s3:::vulnetix-cloudtrail-${AWS::AccountId}/*'
+                  - !Sub 'arn:${AWS::Partition}:s3:::vulnesis-cloudtrail-${AWS::AccountId}'
+                  - !Sub 'arn:${AWS::Partition}:s3:::vulnesis-cloudtrail-${AWS::AccountId}/*'
 
               - Sid: SecurityHub
                 Effect: Allow
@@ -253,7 +226,7 @@ Resources:
                   - events:ListTagsForResource
                   - events:TagResource
                   - events:UntagResource
-                Resource: !Sub 'arn:${AWS::Partition}:events:*:${AWS::AccountId}:rule/vulnetix-cloudtrail-to-reporter'
+                Resource: !Sub 'arn:${AWS::Partition}:events:*:${AWS::AccountId}:rule/vulnesis-cloudtrail-to-reporter'
 
               - Sid: ReporterQueue
                 Effect: Allow
@@ -266,7 +239,7 @@ Resources:
                   - sqs:ListQueueTags
                   - sqs:TagQueue
                   - sqs:UntagQueue
-                Resource: !Sub 'arn:${AWS::Partition}:sqs:*:${AWS::AccountId}:vulnetix-security-reporter'
+                Resource: !Sub 'arn:${AWS::Partition}:sqs:*:${AWS::AccountId}:vulnesis-security-reporter'
 
               # Lambda has no meaningful resource-level control for the create
               # path, so this is action-scoped rather than resource-scoped.
@@ -312,7 +285,7 @@ Resources:
                   - iam:TagRole
                   - iam:UntagRole
                   - iam:ListRoleTags
-                Resource: !Sub 'arn:${AWS::Partition}:iam::${AWS::AccountId}:role/vulnetix-reporter-execution'
+                Resource: !Sub 'arn:${AWS::Partition}:iam::${AWS::AccountId}:role/vulnesis-reporter-execution'
 
               # Enough to update and remove this role itself during teardown.
               - Sid: AuditorRoleSelf
@@ -323,9 +296,9 @@ Resources:
                   - iam:ListRolePolicies
                   - iam:PutRolePolicy
                   - iam:DeleteRolePolicy
-                Resource: !Sub 'arn:${AWS::Partition}:iam::${AWS::AccountId}:role/VulnetixSecurityAuditor'
+                Resource: !Sub 'arn:${AWS::Partition}:iam::${AWS::AccountId}:role/VulnesisSecurityAuditor'
 
-              - Sid: VulnetixSecrets
+              - Sid: VulnesisSecrets
                 Effect: Allow
                 Action:
                   - secretsmanager:CreateSecret
@@ -336,7 +309,7 @@ Resources:
                   - secretsmanager:UpdateSecret
                   - secretsmanager:TagResource
                   - secretsmanager:UntagResource
-                Resource: !Sub 'arn:${AWS::Partition}:secretsmanager:*:${AWS::AccountId}:secret:vulnetix/*'
+                Resource: !Sub 'arn:${AWS::Partition}:secretsmanager:*:${AWS::AccountId}:secret:vulnesis/*'
 
               # The probe's log group: created by the pipeline stack, and read
               # by the verification endpoint to confirm the probe actually ran.
@@ -353,7 +326,7 @@ Resources:
                   - logs:DescribeLogStreams
                   - logs:FilterLogEvents
                   - logs:GetLogEvents
-                Resource: !Sub 'arn:${AWS::Partition}:logs:*:${AWS::AccountId}:log-group:/aws/lambda/vulnetix-security-reporter*'
+                Resource: !Sub 'arn:${AWS::Partition}:logs:*:${AWS::AccountId}:log-group:/aws/lambda/vulnesis-security-reporter*'
 
               - Sid: LogsDescribe
                 Effect: Allow
