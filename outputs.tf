@@ -1,5 +1,5 @@
 output "auditor_role_arn" {
-  description = "The VulnetixSecurityAuditor role Vulnesis assumes. Give it, with the account id, to the Vulnesis console's AWS integration."
+  description = "The VulnesisSecurityAuditor role Vulnesis assumes. The Vulnesis console finds it through the stack."
   value       = aws_cloudformation_stack.bootstrap.outputs["AuditorRoleArn"]
 }
 
@@ -9,7 +9,7 @@ output "log_bucket_name" {
 }
 
 output "external_id" {
-  description = "The external ID the role requires: your tenant uuid."
+  description = "The token subject the role requires: your tenant uuid."
   value       = var.external_id
 }
 
