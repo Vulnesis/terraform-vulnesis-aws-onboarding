@@ -1,5 +1,5 @@
 # Copied from Vulnesis/vdb-site api/internal/handler/assets/aws-bootstrap.yaml
-# at 3ad8cef by scripts/sync-template.sh. Do not edit here: change it there and re-sync,
+# at ef823de by scripts/sync-template.sh. Do not edit here: change it there and re-sync,
 # so this module and the console deploy the same stack.
 AWSTemplateFormatVersion: '2010-09-09'
 
@@ -203,10 +203,17 @@ Resources:
               # the stacks carry a ManagedBy tag that CloudFormation propagates
               # to every resource it creates, so a resource whose tag-write
               # action is missing fails its own create outright.
+              #
+              # Everything but the create is limited to a bucket that this account
+              # owns. A bucket that does not exist yet has no owner to compare.
+              - Sid: LogBucketCreate
+                Effect: Allow
+                Action: s3:CreateBucket
+                Resource: !Sub 'arn:${AWS::Partition}:s3:::vulnetix-cloudtrail-${AWS::AccountId}'
+
               - Sid: LogBucket
                 Effect: Allow
                 Action:
-                  - s3:CreateBucket
                   - s3:DeleteBucket
                   - s3:ListBucket
                   - s3:ListBucketVersions
@@ -230,6 +237,9 @@ Resources:
                 Resource:
                   - !Sub 'arn:${AWS::Partition}:s3:::vulnetix-cloudtrail-${AWS::AccountId}'
                   - !Sub 'arn:${AWS::Partition}:s3:::vulnetix-cloudtrail-${AWS::AccountId}/*'
+                Condition:
+                  StringEquals:
+                    aws:ResourceAccount: !Ref AWS::AccountId
 
               - Sid: SecurityHub
                 Effect: Allow
