@@ -120,7 +120,8 @@ Resources:
     Type: AWS::IAM::Role
     Properties:
       RoleName: VulnetixSecurityAuditor
-      Description: Lets Vulnesis deploy and read its security logging pipeline in this account.
+      # Keep this text: a change of it updates the role itself, which the deploy policy does not allow.
+      Description: Lets Vulnetix deploy and read its security logging pipeline in this account.
       MaxSessionDuration: 43200
       AssumeRolePolicyDocument:
         Version: '2012-10-17'
@@ -206,10 +207,10 @@ Resources:
               #
               # Everything but the create is limited to a bucket that this account
               # owns. A bucket that does not exist yet has no owner to compare, and
-              # its tags are part of the create.
+              # its tags and its object ownership are part of the create.
               - Sid: LogBucketCreate
                 Effect: Allow
-                Action: [s3:CreateBucket, s3:TagResource]
+                Action: [s3:CreateBucket, s3:TagResource, s3:PutBucketOwnershipControls]
                 Resource: !Sub 'arn:${AWS::Partition}:s3:::vulnetix-cloudtrail-${AWS::AccountId}'
 
               - Sid: LogBucket
