@@ -1,5 +1,5 @@
 # Copied from Vulnesis/vdb-site api/internal/handler/assets/aws-bootstrap.yaml
-# at LOCAL-PENDING by scripts/sync-template.sh. Do not edit here: change it there and re-sync,
+# at 3a858f63 by scripts/sync-template.sh. Do not edit here: change it there and re-sync,
 # so this module and the console deploy the same stack.
 AWSTemplateFormatVersion: '2010-09-09'
 
