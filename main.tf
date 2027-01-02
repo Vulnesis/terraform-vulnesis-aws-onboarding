@@ -1,15 +1,15 @@
 # The Vulnesis AWS onboarding bootstrap: the CloudTrail log bucket and the
-# VulnetixSecurityAuditor role Vulnesis assumes, as the same CloudFormation
+# VulnesisSecurityAuditor role Vulnesis assumes, as the same CloudFormation
 # stack the console deploys (templates/aws-bootstrap.yaml).
 #
 # The stack name is fixed. The console finds its progress by stack name, the
 # role's own policy only lets Vulnesis manage the stacks named
-# vulnetix-security-bootstrap and vulnetix-security-pipeline, and Vulnesis
+# vulnesis-security-bootstrap and vulnesis-security-pipeline, and Vulnesis
 # deploys the pipeline stack itself, through the role, once this one exists.
 # So an account has one of these, in the region its trail should log from.
 
 locals {
-  stack_name = "vulnetix-security-bootstrap"
+  stack_name = "vulnesis-security-bootstrap"
   tags       = merge({ ManagedBy = "terraform" }, var.tags)
 }
 
@@ -20,9 +20,7 @@ resource "aws_cloudformation_stack" "bootstrap" {
   on_failure    = "ROLLBACK"
 
   parameters = {
-    ExternalId        = var.external_id
-    VulnetixAccountId = var.vulnetix_account_id
-    TrustMode         = var.trust_mode
+    ExternalId = var.external_id
   }
 
   tags = local.tags
